@@ -7,9 +7,8 @@ const app = express();
 
 // Middleware to parse JSON bodies
 app.use(express.json());
-
-const N8N_WEBHOOK_URL = "https://whatsappwebhook-5pke.onrender.com/webhook/19065626-345c-401f-b4fb-420d1b87c2c2/webhook";
-
+// https://whatsappwebhook-5pke.onrender.com
+const N8N_WEBHOOK_URL = "https://raysankha.app.n8n.cloud/webhook-test/19065626-345c-401f-b4fb-420d1b87c2c2/webhook";
 // Set port and verify_token
 const port = process.env.PORT || 3000;
 const verifyToken = process.env.VERIFY_TOKEN;

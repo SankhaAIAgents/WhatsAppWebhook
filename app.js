@@ -1,5 +1,6 @@
 // Import Express.js
 const express = require('express');
+const axios = require('axios');
 
 // Create an Express app
 const app = express();
@@ -7,12 +8,14 @@ const app = express();
 // Middleware to parse JSON bodies
 app.use(express.json());
 
+const N8N_WEBHOOK_URL = "https://whatsappwebhook-5pke.onrender.com/webhook/19065626-345c-401f-b4fb-420d1b87c2c2/webhook";
+
 // Set port and verify_token
 const port = process.env.PORT || 3000;
 const verifyToken = process.env.VERIFY_TOKEN;
 
 // Route for GET requests
-app.get('/webhook/19065626-345c-401f-b4fb-420d1b87c2c2/webhook', (req, res) => {
+app.get('/', (req, res) => {
   const { 'hub.mode': mode, 'hub.challenge': challenge, 'hub.verify_token': token } = req.query;
 
   if (mode === 'subscribe' && token === verifyToken) {
@@ -24,12 +27,27 @@ app.get('/webhook/19065626-345c-401f-b4fb-420d1b87c2c2/webhook', (req, res) => {
 });
 
 // Route for POST requests
-app.post('/webhook/19065626-345c-401f-b4fb-420d1b87c2c2/webhook', (req, res) => {
+app.post('/', async (req, res) => {
   const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 19);
   console.log(`\n\nWebhook received ${timestamp}\n`);
   console.log(JSON.stringify(req.body, null, 2));
-  res.status(200).end();
+
+  try {
+    // Forward to n8n webhook
+    const response = await axios.post(N8N_WEBHOOK_URL, req.body, {
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+
+    console.log(`Forwarded to n8n → Status: ${response.status}`);
+    res.status(200).send("OK");
+  } catch (error) {
+    console.error("Error forwarding to n8n:", error.message);
+    res.status(500).send("Forwarding failed");
+  }
 });
+
 
 // Start the server
 app.listen(port, () => {
